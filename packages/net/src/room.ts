@@ -65,7 +65,8 @@ interface Friend {
   peer?: Peer;
   out: OrderOut;
   in: OrderIn;
-  heard: number;
+  /** For how many milliseconds nothing came. */
+  silent: number;
   relayed: number;
   stream?: MediaStream;
 }
@@ -106,6 +107,7 @@ export class Room {
   readonly #friends = new Map<string, Friend>();
   readonly #clock: ReturnType<typeof setInterval>;
   #track: MediaStreamTrack | null = null;
+  #beaten = performance.now();
   #closed = false;
   #joined?: { ok(): void; no(e: Error): void };
 
@@ -237,7 +239,7 @@ export class Room {
       id,
       out: new OrderOut(),
       in: new OrderIn(),
-      heard: performance.now(),
+      silent: 0,
       relayed: 0,
     };
     this.#friends.set(id, f);
@@ -329,7 +331,7 @@ export class Room {
     } catch {
       return;
     }
-    f.heard = performance.now();
+    f.silent = 0;
     if ('f' in p) {
       if (p.f.k === 'motion') {
         if (f.id === this.state.host) this.onMotion(p.f.motion);
@@ -384,10 +386,14 @@ export class Room {
   }
 
   #beat() {
-    const late = performance.now() - (this.#o.patience ?? 15_000);
+    // While this page was frozen it could not hear anybody. That is not the fault of the friends.
+    const now = performance.now();
+    const awake = Math.min(now - this.#beaten, 1000);
+    this.#beaten = now;
     for (const f of [...this.#friends.values()]) {
       this.#push(f, 'sure', { alive: f.out.last });
-      if (f.heard > late) continue;
+      f.silent += awake;
+      if (f.silent < (this.#o.patience ?? 30_000)) continue;
       if (f.id === this.state.host) return this.close('The connection to the host is lost.');
       if (this.hosting) this.#leave(f.id);
     }

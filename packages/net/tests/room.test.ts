@@ -94,6 +94,22 @@ test('when the host goes, the guests hear it', async () => {
   await vi.waitFor(() => expect(gone).toHaveBeenCalledWith('The host left the building.'));
 });
 
+test('a page that froze for a while does not lose its friends', async () => {
+  const at = place();
+  const host = enter(at(), 'host', true, { patience: 2500 });
+  await host.open();
+  const guest = enter(at(), 'b', false, { patience: 2500 });
+  await guest.open();
+  const [left, gone] = [vi.fn(), vi.fn()];
+  host.onLeft = left;
+  guest.onGone = gone;
+  const until = performance.now() + 3000;
+  while (performance.now() < until);
+  await new Promise((ok) => setTimeout(ok, 1500));
+  expect(left).not.toHaveBeenCalled();
+  expect(gone).not.toHaveBeenCalled();
+});
+
 test('a friend whose browser died is removed after a while', async () => {
   const at = place();
   const host = enter(at(), 'host', true, { patience: 1500 });

@@ -6,6 +6,8 @@ export default defineConfig({
   testDir: 'tests/e2e',
   forbidOnly: Boolean(process.env.CI),
   retries: process.env.CI ? 1 : 0,
+  // So that every machine on GitHub can take one test.
+  fullyParallel: true,
   // One graphics chip draws for everybody.
   workers: 1,
   // GitHub's machines have no graphics chip. There the processor draws, a few frames a second.
