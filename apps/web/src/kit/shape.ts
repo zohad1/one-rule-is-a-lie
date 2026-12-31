@@ -178,9 +178,12 @@ export class Shape {
   }
 
   /** A profile of [radius, height] turned around the y axis. */
-  lathe(l: Look, profile: [number, number][], seg = 20, x = 0, y = 0, z = 0, smooth = true) {
+  lathe(l: Look, points: [number, number][], seg = 20, x = 0, y = 0, z = 0, smooth = true) {
     let along = 0;
-    let prev: number[] | undefined;
+    // A point that comes twice gives a ring without a direction.
+    const profile = points.filter(
+      (p, i) => !i || Math.hypot(p[0] - points[i - 1]![0], p[1] - points[i - 1]![1]) > 1e-6,
+    );
     for (let k = 0; k < profile.length - 1; k++) {
       const [r0, h0] = profile[k]!;
       const [r1, h1] = profile[k + 1]!;
@@ -216,9 +219,7 @@ export class Shape {
         this.#index.push(a, a + 1, b, b, a + 1, b + 1);
       }
       along += len;
-      prev = ring;
     }
-    void prev;
     return this;
   }
 
