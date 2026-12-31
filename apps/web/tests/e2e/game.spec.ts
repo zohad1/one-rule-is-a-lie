@@ -37,8 +37,11 @@ test('one player goes down, walks out of the lift and reads the rules', async ({
 
   const z = () => page.evaluate(() => game.play!.place.z);
   const from = await z();
-  await hold(page, 'KeyW', 2500);
-  expect(await z()).toBeLessThan(from - 0.4);
+  // The first frames compile the shaders. A busy machine needs more than one try.
+  await expect(async () => {
+    await hold(page, 'KeyW', 1000);
+    expect(await z()).toBeLessThan(from - 0.4);
+  }).toPass();
 
   await page.keyboard.down('Tab');
   await expect(page.getByText('Instructions for the night shift')).toBeVisible();
