@@ -362,8 +362,8 @@ function placeLamps({ rooms, doors }: Pick<Level, 'rooms' | 'doors'>, r: Rng) {
     const cz = o.z + o.h / 2;
     if (o.kind === 'hall') continue;
     if (o.kind === 'cabin') put(cx, cz, 'on', 0.7, WARM);
-    else if (o.kind === 'lift') put(cx, cz, 'on', 0.75);
-    else if (o.kind === 'security') put(cx, cz, 'dead');
+    else if (o.kind === 'lift') put(cx, cz, 'on', 0.6);
+    else if (o.kind === 'security') put(cx, cz, 'on', 0.28, WARM);
     else if (o.kind === 'theatre') {
       put(cx, cz, 'on', 1.7, [0.9, 1, 1], 2.05);
       put(cx + o.w / 4, cz, 'dead');
@@ -384,7 +384,7 @@ function placeLamps({ rooms, doors }: Pick<Level, 'rooms' | 'doors'>, r: Rng) {
         RED,
         2.5,
       );
-    if (d.kind === 'lift') put(d.x / CELL, d.z / CELL - 2, 'red', 0.45, RED, 2.55);
+    if (d.kind === 'lift') put(d.x / CELL, d.z / CELL - 2, 'red', 0.22, RED, 2.55);
   }
   return lamps;
 }
