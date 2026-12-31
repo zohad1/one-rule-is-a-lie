@@ -10,6 +10,9 @@ import { kitMaterial, type Surfaces } from './materials.ts';
 export const EYES = 1;
 export const LENS = 2;
 
+/** Fuses on the floor and in the panel, at most. */
+const FUSES = 16;
+
 /** One floor of the hospital as things to draw. */
 export class Floor {
   readonly level: Level;
@@ -59,7 +62,7 @@ export class Floor {
       mesh.computeBoundingSphere();
       group.add(mesh);
     }
-    this.fuses = new InstancedMesh(fuseGeometry(), material, 8);
+    this.fuses = new InstancedMesh(fuseGeometry(), material, FUSES);
     this.fuses.frustumCulled = false;
     group.add(this.fuses);
 
@@ -131,11 +134,13 @@ export class Floor {
   }
 
   /** Puts the fuses where they lie. */
-  lay(spots: { x: number; y: number; z: number; yaw: number }[]) {
+  lay(spots: { x: number; y: number; z: number; yaw: number; stands?: boolean }[]) {
     const m = new Matrix4();
-    this.fuses.count = Math.min(8, spots.length);
-    spots.slice(0, 8).forEach((s, i) => {
+    const up = new Matrix4().makeRotationZ(Math.PI / 2).setPosition(0.045, 0, 0);
+    this.fuses.count = Math.min(FUSES, spots.length);
+    spots.slice(0, FUSES).forEach((s, i) => {
       m.makeRotationY(s.yaw).setPosition(s.x, s.y, s.z);
+      if (s.stands) m.multiply(up);
       this.fuses.setMatrixAt(i, m);
     });
     this.fuses.instanceMatrix.needsUpdate = true;

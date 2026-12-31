@@ -482,8 +482,18 @@ export class Play {
   #fuses(snap: Snapshot) {
     const { floor } = this.o;
     const spots = floor.level.spots;
-    floor.lay(
-      snap.fuses
+    const panel = spots.find((s) => s.kind === 'panel')!;
+    // What is already in the lift stands in the slots of the panel.
+    const inside = Array.from({ length: snap.inserted }, (_, i) => ({
+      x: panel.x - 0.075,
+      y: 1.58,
+      z: panel.z - 0.19 + i * 0.076,
+      yaw: Math.PI / 2,
+      stands: true,
+    }));
+    floor.lay([
+      ...inside,
+      ...snap.fuses
         .filter((f) => !f.taken)
         .map((f) => ({
           x: spots[f.spot]!.x,
@@ -491,7 +501,7 @@ export class Play {
           z: spots[f.spot]!.z,
           yaw: f.spot * 1.7,
         })),
-    );
+    ]);
   }
 
   #bodies(snap: Snapshot, dt: number) {
