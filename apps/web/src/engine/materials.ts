@@ -4,9 +4,11 @@ import {
   Fn,
   float,
   int,
+  lights,
   mix,
   normalMap,
   normalWorld,
+  positionLocal,
   positionWorld,
   reflector,
   smoothstep,
@@ -64,19 +66,23 @@ type Float = ReturnType<typeof float>;
 export type Surfaces = Awaited<ReturnType<typeof loadSurfaces>>;
 
 /** The PBR material of everything that is built from the kit. */
-export function kitMaterial(maps: Surfaces, light: LightVolume, mirror = false) {
+export function kitMaterial(
+  maps: Surfaces,
+  light: LightVolume,
+  { mirror = false, moves = false, held = false } = {},
+) {
+  // The dirt sticks to the building. On things that move it sticks to the thing.
+  const spot = (moves ? positionLocal : positionWorld) as typeof positionWorld;
   const m = new LitMaterial(light);
+  // The torch must not burn the hand that holds it, so only the baked light reaches it.
+  if (held) m.lightsNode = lights([]) as never;
   const surf = varying(attribute('surf', 'vec3') as never) as unknown as ReturnType<typeof vec3>;
   const tint = varying(attribute('tint', 'vec3') as never) as unknown as ReturnType<typeof vec3>;
   const layer = int(surf.x.add(0.5));
   // Plaster and concrete are mixed from two places of the texture, so nobody sees it repeat.
   const loose = surf.x.lessThan(0.5).or(surf.x.sub(LAYER.concrete).abs().lessThan(0.5));
-  const patch = texture(
-    maps.color,
-    positionWorld.xz.add(positionWorld.yy.mul(vec2(0.9, 0.7))).mul(0.083),
-  )
+  const patch = texture(maps.color, spot.xz.add(spot.yy.mul(vec2(0.9, 0.7))).mul(0.083))
     .depth(int(LAYER.rubber))
-
     .level(float(4) as never).g;
   const other = smoothstep(0.5, 0.6, patch)
     .mul(loose.select(float(1), 0))
@@ -92,16 +98,18 @@ export function kitMaterial(maps: Surfaces, light: LightVolume, mirror = false) 
 
   // Large, slow dirt hides that the texture repeats. It gathers near the floor and runs down walls.
   const dirt = Fn(() => {
-    const p = positionWorld;
+    const p = spot;
     const flat = texture(maps.color, vec2(p.x.add(p.y.mul(0.3)), p.z.add(p.y.mul(0.2))).mul(0.047))
       .depth(int(LAYER.rubber))
-
       .level(float(4) as never).g;
     const streak = texture(maps.color, vec2(p.x.add(p.z).mul(0.55), p.y.mul(0.045))).depth(
       int(LAYER.concrete),
     ).g;
     const side = normalWorld.y.abs().oneMinus();
-    const low = smoothstep(0, 0.42, p.y).oneMinus().mul(side).mul(0.5);
+    const low = smoothstep(0, 0.42, p.y)
+      .oneMinus()
+      .mul(side)
+      .mul(moves ? 0 : 0.5);
     const run = smoothstep(0.08, 0.17, streak)
       .oneMinus()
       .mul(smoothstep(1.1, 2.9, p.y))
@@ -128,7 +136,6 @@ export function kitMaterial(maps: Surfaces, light: LightVolume, mirror = false) 
     // Water came through the ceiling. A puddle is flat, dark and as smooth as glass.
     const wave = texture(maps.color, positionWorld.xz.mul(0.061).add(0.31))
       .depth(int(LAYER.rubber))
-
       .level(float(4) as never).g;
     const puddle = smoothstep(0.545, 0.6, wave.add(detail.z.mul(-0.05))).toVar();
     m.colorNode = m.colorNode!.mul(puddle.mul(0.6).oneMinus()) as never;

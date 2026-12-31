@@ -62,3 +62,12 @@ export function collide(
   }
   return [x, z];
 }
+
+/** Marks the cells of closed doors. */
+export function fillShut(cells: number[][], open: boolean[], out: Uint8Array) {
+  out.fill(0);
+  cells.forEach((list, i) => {
+    if (!open[i]) for (const c of list) out[c] = 1;
+  });
+  return out;
+}
