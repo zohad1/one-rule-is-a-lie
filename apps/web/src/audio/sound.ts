@@ -255,19 +255,42 @@ export class Sound {
 
   /** Plays a live stream, like the voice of a friend, at a place. */
   stream(stream: MediaStream, reach = 20) {
+    // Chrome gives out no sound from a connection until an element plays it, even a silent one.
+    const silent = new Audio();
+    silent.srcObject = stream;
+    silent.muted = true;
+    silent.play().catch(() => {});
     const s = this.ctx.createMediaStreamSource(stream);
     const v = this.#voice(0, 0, reach, 1.6);
+    const ear = meter(this.ctx, s);
     s.connect(v.low);
     return {
+      level: ear,
       set: (x: number, z: number, gain = 1.6) => {
         v.x = x;
         v.z = z;
         v.gain = gain;
       },
       stop: () => {
+        silent.srcObject = null;
         s.disconnect();
         this.#drop(v);
       },
     };
   }
+  get ear() {
+    return this.#ear;
+  }
+}
+
+/** Says how loud something is right now, from 0 to about 0.5. */
+export function meter(ctx: AudioContext, from: AudioNode) {
+  const a = ctx.createAnalyser();
+  a.fftSize = 512;
+  from.connect(a);
+  const data = new Float32Array(a.fftSize);
+  return () => {
+    a.getFloatTimeDomainData(data);
+    return Math.sqrt(data.reduce((s, v) => s + v * v, 0) / data.length);
+  };
 }
