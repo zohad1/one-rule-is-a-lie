@@ -284,7 +284,7 @@ export class World {
         return;
       }
       case 'voice':
-        this.#noise(p.x, p.z, c.loud, id);
+        this.#noise(p.x, p.z, Math.min(12, Math.max(0, c.loud || 0)), id);
         return;
       case 'vote':
         if (this.stage === 'vote' && this.inCabin(p)) p.vote = c.rule;
