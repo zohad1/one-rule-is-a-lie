@@ -2,6 +2,7 @@ import { ABILITIES, type Snapshot } from '@lie/sim';
 import type { App } from '../game/app.ts';
 import { app } from '../game/app.ts';
 import { hud, useStore } from '../game/store.ts';
+import { company } from '../game/together.ts';
 
 const GOAL: Record<Snapshot['stage'], string> = {
   broken: 'Find fuses for the lift',
@@ -45,6 +46,7 @@ export function Sheet({ snap, me, vote }: { snap: Snapshot; me: string; vote: bo
 
 export function Hud({ game }: { game: App }) {
   const h = useStore(hud, (v) => v);
+  const { mic, room } = useStore(company, (s) => s);
   const { snap, me } = h;
   if (!snap || h.scare) return null;
   const mine = snap.players.find((p) => p.id === me);
@@ -125,6 +127,12 @@ export function Hud({ game }: { game: App }) {
             {a.name} {mine.charges ? `× ${mine.charges}` : 'used up'}
           </span>
           <span className="key">Q</span>
+          {room && (
+            <>
+              <span className={mic ? 'ok' : ''}>{mic ? 'Mic on' : 'Mic off'}</span>
+              <span className="key">V</span>
+            </>
+          )}
         </div>
       )}
 
@@ -178,7 +186,7 @@ export function Hud({ game }: { game: App }) {
               Settings and keys
             </button>
             <button type="button" className="plain" onClick={() => game.leave()}>
-              Leave the round
+              {room ? 'Leave the room' : 'Leave the round'}
             </button>
           </div>
         </div>
