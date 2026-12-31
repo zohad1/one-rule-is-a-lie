@@ -8,13 +8,14 @@ export default defineConfig({
   retries: process.env.CI ? 1 : 0,
   // One graphics chip draws for everybody.
   workers: 1,
-  timeout: 150_000,
-  expect: { timeout: 60_000 },
+  // GitHub's machines have no graphics chip. There the processor draws, a few frames a second.
+  timeout: 280_000,
+  expect: { timeout: 90_000 },
   use: {
     baseURL: `http://localhost:${PORT}`,
     // Chrome is already on GitHub's machines and on most desks, so nothing has to be downloaded.
     channel: 'chrome',
-    viewport: { width: 1280, height: 720 },
+    viewport: process.env.CI ? { width: 640, height: 400 } : { width: 1280, height: 720 },
     permissions: ['microphone'],
     trace: 'retain-on-failure',
     launchOptions: {

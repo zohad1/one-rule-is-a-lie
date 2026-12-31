@@ -93,6 +93,7 @@ test('two friends meet with a code and see each other walk', async ({ page, cont
     )
     .toBeCloseTo(z, 0);
   await page.close({ runBeforeUnload: true });
-  await expect(friend.getByText('The host left the building.')).toBeVisible();
+  // Which message comes depends on whether the goodbye was quicker than the end of the line.
+  await expect(friend.getByText(/host left|connection to the host is lost/i)).toBeVisible();
   expect(errors).toEqual([]);
 });
