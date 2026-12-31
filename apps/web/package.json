@@ -8,7 +8,7 @@
     "build": "vite build",
     "preview": "vite preview",
     "typecheck": "tsc -p .",
-    "test:e2e": "playwright test --pass-with-no-tests"
+    "test:e2e": "playwright test"
   },
   "dependencies": {
     "@fontsource/sofia-sans-extra-condensed": "^6.0.1",
@@ -16,7 +16,6 @@
     "@fontsource/spline-sans-mono": "^6.0.2",
     "@lie/net": "^0.1.0",
     "@lie/sim": "^0.1.0",
-    "@supabase/realtime-js": "^2.121.0",
     "react": "^19.3.1",
     "react-dom": "^19.3.1",
     "three": "^0.188.0"

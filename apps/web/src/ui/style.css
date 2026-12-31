@@ -179,6 +179,10 @@ button {
 /* Lobby */
 .panel {
   width: min(360px, 40vw);
+  max-height: calc(100vh - var(--edge) * 2 - 96px);
+  overflow-y: auto;
+  scrollbar-width: none;
+  pointer-events: auto;
   text-align: left;
 }
 .panel h2 {
@@ -316,6 +320,41 @@ button {
   background: var(--amber);
 }
 
+.roomcode {
+  padding: 3px 9px 0;
+  margin-left: 4px;
+  letter-spacing: 0.1em;
+  color: var(--ink);
+  background: var(--amber);
+  border-radius: 3px;
+  user-select: text;
+}
+.lines {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 4px;
+  margin-top: 4px;
+}
+.lines > button {
+  font: 700 19px / 1 var(--big);
+  padding: 8px 10px 6px;
+  background: rgb(10 12 10 / 0.78);
+}
+.lines > button.has {
+  color: var(--ink);
+  background: var(--mint);
+}
+.lines > button.now {
+  color: var(--ink);
+  background: var(--red);
+}
+.lines p {
+  flex-basis: 100%;
+  margin: 4px 0 0;
+  padding: 8px 10px;
+  background: rgb(10 12 10 / 0.78);
+}
+
 /* HUD */
 .hud .dot {
   position: absolute;
@@ -363,6 +402,9 @@ button {
   display: flex;
   gap: 11px;
   align-items: center;
+  padding: 7px 14px 6px 8px;
+  background: rgb(10 12 10 / 0.7);
+  border-radius: 4px;
   font: 800 25px / 1 var(--big);
   white-space: nowrap;
 }
@@ -546,10 +588,12 @@ button {
   font-size: clamp(70px, min(15vw, 25vh), 250px);
 }
 .score {
+  margin: 0 0 14px -12px;
+  padding: 10px 12px 8px;
+  background: rgb(10 12 10 / 0.78);
   display: grid;
   gap: 2px;
   width: min(430px, 60vw);
-  margin: 0;
 }
 .score div {
   display: flex;
@@ -561,8 +605,11 @@ button {
   color: var(--amber);
 }
 .lie {
+  width: fit-content;
   max-width: 30em;
-  margin: 0 0 22px;
+  margin: 0 0 14px -12px;
+  padding: 9px 12px 7px;
+  background: rgb(10 12 10 / 0.78);
   font: 17px / 1.35 var(--type);
 }
 .lie b {
@@ -624,6 +671,21 @@ button {
   gap: 18px;
   pointer-events: auto;
   background: rgb(6 8 6 / 0.6);
+}
+@media (max-height: 860px) {
+  .panel h2 {
+    margin-bottom: 6px;
+    font-size: 24px;
+  }
+  .panel section + section {
+    margin-top: 14px;
+  }
+  .pick button {
+    padding-block: 5px;
+  }
+  .pick button[aria-pressed="false"] span > strong + .tag {
+    display: none;
+  }
 }
 @media (max-width: 900px), (max-height: 620px) {
   .panel {

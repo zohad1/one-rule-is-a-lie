@@ -49,6 +49,7 @@ export interface PlayOptions {
   crew: PlayerInfo[];
   /** Real voices of the players for the monster, if they allowed it. */
   voices?: Map<string, AudioBuffer[]>;
+  onMic?: () => void;
   onEnd?: (snap: Snapshot) => void;
 }
 
@@ -309,6 +310,7 @@ export class Play {
           this.o.sound.here('switch', 0.5);
         }
       }
+      if (input.hit('KeyV')) this.o.onMic?.();
       if (input.hit('KeyQ')) {
         const door = this.#door(snap, 2.5);
         session.send({ type: 'ability', door: door?.id });
@@ -480,8 +482,18 @@ export class Play {
   #fuses(snap: Snapshot) {
     const { floor } = this.o;
     const spots = floor.level.spots;
-    floor.lay(
-      snap.fuses
+    const panel = spots.find((s) => s.kind === 'panel')!;
+    // What is already in the lift stands in the slots of the panel.
+    const inside = Array.from({ length: snap.inserted }, (_, i) => ({
+      x: panel.x - 0.075,
+      y: 1.58,
+      z: panel.z - 0.19 + i * 0.076,
+      yaw: Math.PI / 2,
+      stands: true,
+    }));
+    floor.lay([
+      ...inside,
+      ...snap.fuses
         .filter((f) => !f.taken)
         .map((f) => ({
           x: spots[f.spot]!.x,
@@ -489,7 +501,7 @@ export class Play {
           z: spots[f.spot]!.z,
           yaw: f.spot * 1.7,
         })),
-    );
+    ]);
   }
 
   #bodies(snap: Snapshot, dt: number) {
@@ -885,12 +897,16 @@ export class Play {
 
   dispose() {
     for (const l of this.#loops) l.stop(0.5);
+    this.root.remove(this.o.stage.camera);
     this.root.removeFromParent();
     this.o.stage.camera.remove(this.#hand, this.#pocket);
     for (const a of this.#crew.values()) a.dispose();
     this.#monster.dispose();
     this.#ghost.dispose();
     this.cctv.dispose();
+    this.#prints.dispose();
+    this.#hand.geometry.dispose();
+    for (const m of this.#pocket.children) if (m instanceof Mesh) m.geometry.dispose();
     for (let i = 0; i < TORCHES; i++) this.o.stage.setTorch(i, 0, -5, 0, 0, 0, 0);
   }
 }

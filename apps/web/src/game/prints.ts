@@ -15,6 +15,7 @@ const LIFE = 11;
 export class Prints {
   readonly mesh: InstancedMesh;
   readonly #born: InstancedBufferAttribute;
+  readonly #shape: CanvasTexture;
   #next = 0;
   #m = new Matrix4();
 
@@ -40,6 +41,7 @@ export class Prints {
       dot(x!, y!, a!, b!);
     });
     const shape = new CanvasTexture(c.canvas as never);
+    this.#shape = shape;
     const g = new PlaneGeometry(0.13, 0.27).rotateX(-Math.PI / 2);
     this.#born = new InstancedBufferAttribute(new Float32Array(MANY).fill(-99), 1);
     g.setAttribute('born', this.#born);
@@ -55,6 +57,12 @@ export class Prints {
     this.mesh = new InstancedMesh(g, m, MANY);
     this.mesh.frustumCulled = false;
     for (let i = 0; i < MANY; i++) this.mesh.setMatrixAt(i, new Matrix4().makeScale(0, 0, 0));
+  }
+  dispose() {
+    this.#shape.dispose();
+    this.mesh.geometry.dispose();
+    (this.mesh.material as MeshBasicNodeMaterial).dispose();
+    this.mesh.dispose();
   }
   add(x: number, z: number, yaw: number, left: boolean) {
     const i = this.#next++ % MANY;

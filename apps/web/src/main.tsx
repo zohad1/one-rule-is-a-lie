@@ -21,4 +21,6 @@ document.fonts.load('600 30px "Spline Sans Mono"').then(() =>
     });
   }),
 );
-if (import.meta.env.DEV) Object.assign(window, { game, app, hud });
+// For the browser tests and for looking behind the scenes.
+if (import.meta.env.DEV || new URLSearchParams(location.search).has('debug'))
+  Object.assign(window, { game, app, hud });

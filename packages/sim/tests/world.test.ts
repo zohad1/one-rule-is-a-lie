@@ -27,6 +27,26 @@ const run = (w: World, seconds: number, each?: () => void) => {
     w.step(0.05);
   }
 };
+describe('somebody leaves', () => {
+  it('gives back what they carried and hands on their rules', () => {
+    const w = new World(5, crew(3));
+    const [a, b] = [...w.players.values()];
+    for (const f of w.fuses.slice(0, 2)) {
+      const s = w.level.spots[f.spot]!;
+      [b!.x, b!.z] = s.front;
+      w.act(b!.id, { type: 'use', what: 'spot', id: s.id });
+    }
+    expect(b!.carries).toBe(2);
+    w.remove(b!.id);
+    expect(w.fuses.every((f) => !f.taken)).toBe(true);
+    const held = [...w.players.values()].flatMap((p) => p.rules);
+    expect(held.sort()).toEqual([0, 1, 2, 3]);
+    w.remove('p2');
+    expect(a!.rules).toEqual([0, 1, 2, 3]);
+    expect(a!.lives).toBe(3);
+  });
+});
+
 /** Puts a player in a corridor and the monster some metres in front of them. */
 function meeting(nature: Partial<Nature>, distance = 5) {
   const w = new World(5, crew(1), 0, { kind: 'follower', nature });

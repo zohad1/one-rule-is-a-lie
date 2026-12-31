@@ -22,6 +22,7 @@ export class LobbyScene {
   readonly #floor: Floor;
   readonly #wardrobe: Wardrobe;
   readonly #loops: LoopHandle[];
+  readonly #sound: Sound;
   #t = 0;
   #mx = 0;
   #my = 0;
@@ -38,6 +39,7 @@ export class LobbyScene {
     this.#light = light;
     this.#floor = floor;
     this.#wardrobe = wardrobe;
+    this.#sound = sound;
     stage.scene.add(this.#root);
     floor.lay([]);
     this.#loops = [sound.loop('room', 0.3)];
@@ -93,7 +95,8 @@ export class LobbyScene {
       1.32 - this.#my * 0.08 + Math.sin(t * 0.5) * 0.008,
       d.z - 2.75 + this.#x * 0.35,
     );
-    camera.rotation.set(-0.015 - this.#my * 0.02, Math.PI + off * 0.0 - this.#mx * 0.03, 0, 'YXZ');
+    this.#sound.listen(camera.position.x, 1.4, camera.position.z, Math.PI);
+    camera.rotation.set(-0.015 - this.#my * 0.02, Math.PI - this.#mx * 0.03, 0, 'YXZ');
     if (Math.abs(camera.fov - 52) > 0.1) {
       camera.fov = 52;
       camera.updateProjectionMatrix();
