@@ -31,6 +31,7 @@ export interface AppState {
   hard: number;
   result?: Result;
   sorry?: string;
+  retry?: boolean;
   /** Why the player is back at the title. */
   problem?: string;
 }
@@ -83,6 +84,18 @@ export class App {
     this.input.onLock = (locked) => hud.set({ locked });
   }
 
+  /** The driver of the graphics card stopped. The picture cannot come back without a new start. */
+  #lost() {
+    this.stage.renderer.setAnimationLoop(null);
+    this.input.unlock();
+    this.together.leave();
+    app.set({
+      screen: 'sorry',
+      sorry: 'The graphics card stopped. Your level is safe.',
+      retry: true,
+    });
+  }
+
   async boot() {
     const q = new URLSearchParams(location.search);
     const wanted = (q.get('q') as never) ?? settings.get().quality;
@@ -92,6 +105,7 @@ export class App {
       this.light,
       q.has('gl'),
     );
+    this.stage.renderer.onDeviceLost = () => this.#lost();
     this.stage.look.black.value = 0;
     const parts = { maps: 0, sound: 0, bodies: 0 };
     const tell = (k: keyof typeof parts, v: number) => {
