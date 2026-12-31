@@ -91,6 +91,8 @@ export interface Snapshot {
 /** How many fuses the lift needs. */
 const fusesFor = (players: number) => (players > 2 ? 6 : 4);
 const VOTE_TIME = 45;
+/** Lives of somebody who plays without friends. */
+const ALONE = 3;
 const TORCH_REACH = 9;
 export const WARNING = 1.4;
 
@@ -189,7 +191,7 @@ export class World {
         torch: true,
         state: 'up',
         since: 0,
-        lives: crew.length > 1 ? 99 : 3,
+        lives: crew.length > 1 ? 99 : ALONE,
         charges: ABILITIES.find((a) => a.id === c.ability)?.charges ?? 0,
         effect: 0,
         hidden: -1,
@@ -256,8 +258,28 @@ export class World {
     };
   }
 
+  /** Somebody left. The others must still be able to win. */
   remove(id: string) {
+    const p = this.players.get(id);
+    if (!p) return;
+    this.#drop(p);
     this.players.delete(id);
+    const rest = [...this.players.values()];
+    p.rules.forEach((rule, i) => {
+      const to = rest[i % rest.length];
+      if (to) to.rules = [...to.rules, rule].sort();
+    });
+    if (rest.length === 1) rest[0]!.lives = Math.min(rest[0]!.lives, ALONE);
+    this.#say(`${p.name} is gone`);
+  }
+
+  /** What was carried lies in its old places again. */
+  #drop(p: Player) {
+    for (const f of this.fuses)
+      if (f.taken && p.carries) {
+        f.taken = false;
+        p.carries--;
+      }
   }
 
   act(id: string, c: Command) {
@@ -690,15 +712,7 @@ export class World {
     p.moved++;
     this.#events.push({ type: 'scare', player: p.id, kind: this.kind });
     this.#sound('caught', p.x, p.z, 22);
-    if (p.carries) {
-      // What was carried lies in its old places again.
-      for (const f of this.fuses)
-        if (f.taken && p.carries && f.spot >= 0) {
-          f.taken = false;
-          p.carries--;
-        }
-      p.carries = 0;
-    }
+    this.#drop(p);
     if (p.lives <= 0) p.state = 'dead';
     this.calm = 22 - this.pressure * 10;
     this.#leave(12);

@@ -52,9 +52,11 @@ test('a player who leaves is gone for everybody, and old motion is ignored', () 
   expect(far.motion(motionOf(world.snapshot(), 1))).toBe(false);
   world.remove('b');
   const change = out.change(world.snapshot())!;
-  expect(change.players).toEqual({ b: null });
+  expect(change.players!.b).toBeNull();
   far.facts(pass(change));
   expect(far.snapshot!.players.map((p) => p.id)).toEqual(['a']);
+  // The rules of `b` moved to `a`, and `a` can see that.
+  expect(far.snapshot!.players[0]!.rules).toEqual([0, 1, 2, 3]);
   expect(out.change(world.snapshot())).toBeUndefined();
 });
 
