@@ -7,6 +7,8 @@
 
 ![The title over a hospital wall. A lift mechanic with a gas mask stands in an open lift](docs/images/title.webp)
 
+**[Play it](https://one-rule-is-a-lie.vercel.app)** in Chrome or Edge on a computer with keyboard and mouse. Wear headphones. To play together, one of you opens a room and sends the link.
+
 ## A round
 
 1. **The lift stops on the wrong floor.** It needs fuses. They are somewhere in the dark.
