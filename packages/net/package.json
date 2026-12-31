@@ -1,0 +1,14 @@
+{
+  "name": "@lie/net",
+  "version": "0.1.0",
+  "private": true,
+  "type": "module",
+  "exports": "./src/index.ts",
+  "scripts": {
+    "typecheck": "tsc -p ."
+  },
+  "dependencies": {
+    "@lie/sim": "^0.1.0",
+    "@supabase/realtime-js": "^2.121.0"
+  }
+}

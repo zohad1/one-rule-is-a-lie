@@ -12,6 +12,7 @@ concurrency:
 jobs:
   check:
     runs-on: ubuntu-latest
+    timeout-minutes: 10
     steps:
       - uses: actions/checkout@v5
       - uses: actions/setup-node@v5
@@ -24,21 +25,22 @@ jobs:
       - run: npm test
   browser:
     runs-on: ubuntu-latest
+    timeout-minutes: 15
+    strategy:
+      fail-fast: false
+      matrix:
+        part: [1, 2, 3]
     steps:
       - uses: actions/checkout@v5
       - uses: actions/setup-node@v5
         with:
           node-version: 24
           cache: npm
-      # Nothing to open in a browser before the website is there.
       - run: npm ci
-        if: hashFiles('apps/web/package.json') != ''
       - run: npm run build
-        if: hashFiles('apps/web/package.json') != ''
-      - run: npm run test:e2e
-        if: hashFiles('apps/web/package.json') != ''
+      - run: npm run test:e2e -- -- --shard=${{ matrix.part }}/3
       - uses: actions/upload-artifact@v5
         if: failure()
         with:
-          name: playwright-traces
+          name: playwright-traces-${{ matrix.part }}
           path: apps/web/test-results

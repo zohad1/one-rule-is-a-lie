@@ -1,0 +1,18 @@
+{
+  "name": "@lie/forge",
+  "version": "0.1.0",
+  "private": true,
+  "type": "module",
+  "exports": "./src/index.ts",
+  "scripts": {
+    "typecheck": "tsc -p ."
+  },
+  "dependencies": {
+    "meshoptimizer": "^1.3.0"
+  },
+  "devDependencies": {
+    "@types/three": "^0.188.0",
+    "sharp": "^0.35.6",
+    "three": "^0.188.0"
+  }
+}
