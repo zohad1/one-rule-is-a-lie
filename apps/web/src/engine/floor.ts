@@ -1,4 +1,4 @@
-import { type Level, makeLevel, type PropKind } from '@lie/sim';
+import { CELL, type Door, type Level, makeLevel, type PropKind } from '@lie/sim';
 import { Color, Group, InstancedMesh, type Material, Matrix4, Mesh } from 'three/webgpu';
 import { buildLevel, leafGeometry } from '../kit/building.ts';
 import { fuseGeometry, propGeometry } from '../kit/props.ts';
@@ -10,6 +10,24 @@ import { kitMaterial, type Surfaces } from './materials.ts';
 export const EYES = 1;
 export const LENS = 2;
 
+/**
+ * As in a real hospital, a door opens into the room, so the corridor stays free. Between two
+ * corridors it opens away from the nearest camera. 1 is towards smaller x or z, -1 the other way.
+ */
+export function swingWay(level: Level, d: Door): 1 | -1 {
+  const at = (x: number, z: number) => (d.along === 'x' ? z - d.z : x - d.x);
+  const [a, b] = d.rooms.map((r) => level.rooms[r]!);
+  const room = [a!, b!].filter((r) => r.kind !== 'hall');
+  if (room.length === 1) {
+    const r = room[0]!;
+    return at((r.x + r.w / 2) * CELL, (r.z + r.h / 2) * CELL) < 0 ? 1 : -1;
+  }
+  const cam = [...level.cameras].sort(
+    (p, q) => Math.hypot(p.x - d.x, p.z - d.z) - Math.hypot(q.x - d.x, q.z - d.z),
+  )[0]!;
+  return at(cam.x, cam.z) < 0 ? -1 : 1;
+}
+
 /** Fuses on the floor and in the panel, at most. */
 const FUSES = 16;
 
@@ -19,7 +37,7 @@ export class Floor {
   readonly group = new Group();
   readonly material: Material;
   readonly fuses: InstancedMesh;
-  readonly leaves: { door: number; meshes: Mesh[]; open: number }[] = [];
+  readonly leaves: { door: number; meshes: Mesh[]; open: number; way: 1 | -1 }[] = [];
 
   readonly #own: Material[] = [];
 
@@ -83,7 +101,7 @@ export class Floor {
         };
         return mesh;
       });
-      this.leaves.push({ door: d.id, meshes, open: -1 });
+      this.leaves.push({ door: d.id, meshes, open: -1, way: swingWay(level, d) });
     }
   }
 
@@ -130,7 +148,7 @@ export class Floor {
             home.y,
             home.z + (d.along === 'z' ? o : 0),
           );
-        } else m.rotation.y += side * e * -1.52 * (d.id % 2 ? 1 : -1);
+        } else m.rotation.y += side * e * -1.52 * l.way;
       }
     }
   }

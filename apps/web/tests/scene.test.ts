@@ -1,5 +1,6 @@
-import { makeLevel } from '@lie/sim';
+import { CELL, makeLevel } from '@lie/sim';
 import { expect, test } from 'vitest';
+import { swingWay } from '../src/engine/floor.ts';
 import { handGeometry, hatGeometry, pocketGeometry, torchGeometry } from '../src/kit/gear.ts';
 import { fuseGeometry, propGeometry } from '../src/kit/props.ts';
 import { LAYER } from '../src/kit/shape.ts';
@@ -27,6 +28,22 @@ test('every model of the kit is sound', () => {
     for (let i = 0; i < n.count; i += 7) {
       expect(Math.hypot(n.getX(i), n.getY(i), n.getZ(i)), name).toBeCloseTo(1, 1);
       expect(surf.getX(i)).toBeLessThan(layers);
+    }
+  }
+});
+
+test('no open door stands in front of a camera', () => {
+  for (const seed of [1, 2, 3, 11, 12, 40, 77]) {
+    const level = makeLevel(seed);
+    for (const d of level.doors) {
+      const s = -swingWay(level, d) * d.width * (d.kind === 'single' ? 0.5 : 0.25);
+      const [x, z] = d.along === 'x' ? [d.x, d.z + s] : [d.x + s, d.z];
+      // The corridor is one big room around the others, so the last match counts.
+      const at = level.rooms.findLast(
+        (r) => x > r.x * CELL && x < (r.x + r.w) * CELL && z > r.z * CELL && z < (r.z + r.h) * CELL,
+      );
+      if (d.kind !== 'lift' && at?.kind === 'hall')
+        expect(d.rooms.every((r) => level.rooms[r]!.kind === 'hall')).toBe(true);
     }
   }
 });
