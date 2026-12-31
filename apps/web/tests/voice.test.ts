@@ -4,6 +4,7 @@ import { describe, expect, test } from 'vitest';
 import { hear } from '../src/audio/sound.ts';
 import { SOUNDS } from '../src/audio/synth.ts';
 import { tidy } from '../src/audio/voice.ts';
+import { named } from '../src/game/together.ts';
 
 describe('sound finds its way', () => {
   const level = makeLevel(11);
@@ -60,6 +61,16 @@ test('silence around a word is cut and quiet voices become loud', () => {
   expect(out.length).toBeLessThan(3500);
   expect(Math.max(...out)).toBeCloseTo(0.8, 1);
   expect(tidy(new Float32Array(rate), rate)).toHaveLength(0);
+});
+
+test('nobody has the same name', () => {
+  const crew = ['', 'Ada', ' ', 'Ada'].map((name) => ({ name }));
+  expect(named(crew).map((m) => m.name)).toEqual([
+    'Night worker',
+    'Ada',
+    'Night worker 2',
+    'Ada 2',
+  ]);
 });
 
 test('every sound the round can make exists', () => {

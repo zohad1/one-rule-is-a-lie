@@ -15,7 +15,7 @@ import { myLevel, profile } from './profile.ts';
 import { GuestSession, HostSession, type Session, share } from './session.ts';
 import { settings } from './settings.ts';
 import { hud, store } from './store.ts';
-import { company, Together } from './together.ts';
+import { company, named, Together } from './together.ts';
 
 export interface Result {
   snap: Snapshot;
@@ -192,9 +192,9 @@ export class App {
   /** The host starts a round for the whole room. */
   async start(room: Room, seed = newSeed()) {
     const { hard } = room.state;
-    const crew = room.state.crew.map(({ id, name, outfit, ability }) => ({
+    const crew = named(room.state.crew).map(({ id, name, outfit, ability }) => ({
       id,
-      name: name || 'Night worker',
+      name,
       outfit,
       ability,
     }));

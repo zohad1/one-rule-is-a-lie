@@ -122,7 +122,7 @@ function Crew() {
       <ul className="crew">
         {room.crew.map((m) => (
           <li key={m.id}>
-            {m.name || 'Night worker'}
+            {m.name}
             <span className="tag">
               {[
                 m.id === me ? 'you' : '',

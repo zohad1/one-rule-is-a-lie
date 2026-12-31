@@ -41,6 +41,17 @@ export const company = store<Company>({
   recording: -1,
 });
 
+/** Everybody gets a name of their own, or nobody knows who holds which rule. */
+export function named<T extends { name: string }>(crew: T[]): T[] {
+  const seen = new Map<string, number>();
+  return crew.map((m) => {
+    const name = m.name.trim() || 'Night worker';
+    const n = (seen.get(name) ?? 0) + 1;
+    seen.set(name, n);
+    return { ...m, name: n > 1 ? `${name} ${n}` : name };
+  });
+}
+
 const env = import.meta.env as Record<string, string | undefined>;
 function signal(code: string): Signal {
   const url = env.VITE_SUPABASE_URL;
@@ -90,7 +101,7 @@ export class Together {
     this.room = room;
     const show = (s: RoomState) =>
       company.set({
-        room: { ...s, crew: s.crew.map((m) => ({ ...m })) },
+        room: { ...s, crew: named(s.crew) },
         relayed: s.crew.filter((m) => m.id !== id && room.way(m.id) === 'relay').map((m) => m.id),
       });
     room.onState = show;
