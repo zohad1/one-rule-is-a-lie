@@ -49,6 +49,7 @@ export interface PlayOptions {
   crew: PlayerInfo[];
   /** Real voices of the players for the monster, if they allowed it. */
   voices?: Map<string, AudioBuffer[]>;
+  onMic?: () => void;
   onEnd?: (snap: Snapshot) => void;
 }
 
@@ -309,6 +310,7 @@ export class Play {
           this.o.sound.here('switch', 0.5);
         }
       }
+      if (input.hit('KeyV')) this.o.onMic?.();
       if (input.hit('KeyQ')) {
         const door = this.#door(snap, 2.5);
         session.send({ type: 'ability', door: door?.id });
@@ -885,6 +887,7 @@ export class Play {
 
   dispose() {
     for (const l of this.#loops) l.stop(0.5);
+    this.root.remove(this.o.stage.camera);
     this.root.removeFromParent();
     this.o.stage.camera.remove(this.#hand, this.#pocket);
     for (const a of this.#crew.values()) a.dispose();
