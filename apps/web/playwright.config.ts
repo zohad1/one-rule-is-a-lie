@@ -20,7 +20,6 @@ export default defineConfig({
     trace: 'retain-on-failure',
     launchOptions: {
       args: [
-        '--enable-unsafe-webgpu',
         '--enable-unsafe-swiftshader',
         '--use-fake-ui-for-media-stream',
         '--use-fake-device-for-media-stream',
