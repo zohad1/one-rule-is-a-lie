@@ -1,5 +1,12 @@
 import { OUTFITS, type Outfit } from '@lie/sim';
-import { type Material, Mesh, type Object3D } from 'three/webgpu';
+import { smoothstep, uv, vec3 } from 'three/tsl';
+import {
+  type Material,
+  Mesh,
+  MeshBasicNodeMaterial,
+  type Object3D,
+  PlaneGeometry,
+} from 'three/webgpu';
 import { hatGeometry, torchGeometry } from '../kit/gear.ts';
 import type { LightVolume } from '../light/volume.ts';
 import { Body, type BodyFile, BodyMaterial, type BodyName } from './body.ts';
@@ -14,6 +21,24 @@ export interface Wardrobe {
   gear: Material;
   /** The same for things in the own hand. */
   held: Material;
+}
+
+/** Baked light knows nothing about people, so a soft dark spot holds them on the floor. */
+const spot = new PlaneGeometry(1.15, 1.15).rotateX(-Math.PI / 2);
+let dark: MeshBasicNodeMaterial | undefined;
+function contact() {
+  if (!dark) {
+    dark = new MeshBasicNodeMaterial({ transparent: true, depthWrite: false });
+    dark.polygonOffset = true;
+    dark.polygonOffsetFactor = dark.polygonOffsetUnits = -3;
+    dark.colorNode = vec3(0);
+    const r = uv().sub(0.5).length().mul(2);
+    dark.opacityNode = smoothstep(0.1, 1, r).oneMinus().pow(1.6).mul(0.72);
+  }
+  const m = new Mesh(spot, dark);
+  m.position.y = 0.014;
+  m.renderOrder = 1;
+  return m;
 }
 
 /** A body with animation, clothes and a torch, that glides to where the round says it is. */
@@ -35,6 +60,7 @@ export class Actor {
   z = 0;
   yaw = 0;
   #hat?: Mesh;
+  readonly #shade = contact();
   #new = true;
 
   constructor({ maps, light, files, gear }: Wardrobe, name: BodyName, outfit?: string) {
@@ -50,6 +76,7 @@ export class Actor {
           };
     this.body = new Body(files[name], new BodyMaterial(maps, light, paint));
     this.rig = new Rig(this.body, name);
+    this.body.mesh.add(this.#shade);
     if (name !== 'worker') return;
     this.torch = new Mesh(torchGeometry(), gear);
     this.torch.position.set(-0.035, -0.055, -0.03);
