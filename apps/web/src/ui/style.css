@@ -588,10 +588,12 @@ button {
   font-size: clamp(70px, min(15vw, 25vh), 250px);
 }
 .score {
+  margin: 0 0 14px -12px;
+  padding: 10px 12px 8px;
+  background: rgb(10 12 10 / 0.78);
   display: grid;
   gap: 2px;
   width: min(430px, 60vw);
-  margin: 0;
 }
 .score div {
   display: flex;
@@ -603,8 +605,11 @@ button {
   color: var(--amber);
 }
 .lie {
+  width: fit-content;
   max-width: 30em;
-  margin: 0 0 22px;
+  margin: 0 0 14px -12px;
+  padding: 9px 12px 7px;
+  background: rgb(10 12 10 / 0.78);
   font: 17px / 1.35 var(--type);
 }
 .lie b {
