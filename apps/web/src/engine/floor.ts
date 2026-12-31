@@ -18,6 +18,8 @@ export class Floor {
   readonly fuses: InstancedMesh;
   readonly leaves: { door: number; meshes: Mesh[]; open: number }[] = [];
 
+  readonly #own: Material[] = [];
+
   constructor(seed: number, maps: Surfaces, light: LightVolume, mirror: boolean) {
     this.level = makeLevel(seed);
     const { level, group } = this;
@@ -25,7 +27,8 @@ export class Floor {
     this.material = material;
     const { pieces, floors, signs } = buildLevel(level);
     for (const g of pieces) this.#mesh(g, material);
-    const polished = mirror ? kitMaterial(maps, light, true) : material;
+    const polished = mirror ? kitMaterial(maps, light, { mirror: true }) : material;
+    this.#own.push(material, polished);
     if (mirror) group.add(polished.userData.mirror);
     for (const g of floors) {
       const m = this.#mesh(g, polished);
@@ -84,6 +87,15 @@ export class Floor {
     m.castShadow = m.receiveShadow = true;
     this.group.add(m);
     return m;
+  }
+
+  dispose() {
+    this.group.removeFromParent();
+    this.group.traverse((o) => {
+      if (o instanceof Mesh) o.geometry.dispose();
+      if (o instanceof InstancedMesh) o.dispose();
+    });
+    for (const m of this.#own) m.dispose();
   }
 
   /** Moves the wings of the doors. */

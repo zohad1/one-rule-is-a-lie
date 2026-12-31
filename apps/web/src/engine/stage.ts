@@ -61,6 +61,24 @@ export const TIERS: Record<Quality, Tier> = {
 
 export const TORCHES = 4;
 
+/** A guess from the graphics chip. The player can change it in the settings. */
+export async function pickQuality(): Promise<Quality> {
+  try {
+    const gpu = (navigator as unknown as { gpu?: { requestAdapter(o: object): Promise<unknown> } })
+      .gpu;
+    const adapter = (await gpu?.requestAdapter({ powerPreference: 'high-performance' })) as
+      | { info?: { vendor?: string; architecture?: string } }
+      | undefined;
+    if (!adapter) return 'low';
+    const { vendor = '', architecture = '' } = adapter.info ?? {};
+    if (vendor === 'nvidia' || vendor === 'apple') return 'high';
+    if (vendor === 'amd') return architecture.startsWith('gcn') ? 'low' : 'high';
+    return 'low';
+  } catch {
+    return 'low';
+  }
+}
+
 /** The picture a real torch throws: a hot spot, rings from the reflector, and dirt on the glass. */
 function cookie() {
   const n = 256;
@@ -125,7 +143,7 @@ export class Stage {
     this.renderer.shadowMap.type = PCFShadowMap;
     this.renderer.toneMapping = NoToneMapping;
     for (let i = 0; i < TORCHES; i++) {
-      const t = new SpotLight('#ffe2b8', 0, 24, 0.52, 0.85, 1.15);
+      const t = new SpotLight('#ffe2b8', 0, 24, 0.62, 0.9, 1.1);
       // Only the own torch throws shadows, the others are weaker.
       t.castShadow = i === 0;
       t.shadow.mapSize.setScalar(this.tier.shadow);
@@ -286,7 +304,7 @@ export class Stage {
     t.position.set(x, y, z);
     t.target.position.copy(t.position).add(this.#dir);
     t.target.updateMatrixWorld();
-    t.intensity = power * 15;
+    t.intensity = power * 16;
     (this.#at.array![i] as Vector3).copy(t.position);
     (this.#to.array![i] as Vector3).copy(this.#dir);
     this.#on.array![i] = power * 1.1;
