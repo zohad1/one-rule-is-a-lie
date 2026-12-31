@@ -153,6 +153,7 @@ export function kitMaterial(
     const image = mirrored.level(rough.mul(8).sub(0.6).clamp(0, 5));
     emissive = emissive.add(image.rgb.min(vec3(5)).mul(fresnel).mul(gloss));
     m.userData.mirror = mirrored.target;
+    m.addEventListener('dispose', () => mirrored.dispose());
   }
   m.emissiveNode = emissive;
   return m;

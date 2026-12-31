@@ -182,7 +182,11 @@ export class Cctv {
     renderer.setRenderTarget(null);
   }
   dispose() {
-    for (const s of this.#screens) s.target.dispose();
+    for (const s of this.#screens) {
+      s.target.dispose();
+      s.mesh.geometry.dispose();
+      (s.mesh.material as MeshBasicNodeMaterial).dispose();
+    }
     this.#names.dispose();
   }
 }

@@ -41,7 +41,9 @@ export class Floor {
       m.layers.set(EYES);
       this.#mesh(g, material).layers.set(LENS);
     }
-    group.add(...buildSigns(signs, light));
+    const boards = buildSigns(signs, light);
+    if (boards[0]) this.#own.push(boards[0].material as Material);
+    group.add(...boards);
 
     // Procedural instancing: one draw call for all beds, one for all lockers, and so on.
     const kinds = new Set(level.props.map((p) => p.kind));

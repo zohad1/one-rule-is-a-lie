@@ -48,6 +48,7 @@ export function buildSigns(signs: Sign[], light: LightVolume) {
   map.colorSpace = SRGBColorSpace;
   map.anisotropy = 8;
   const material = new LitMaterial(light, { map, roughness: 0.35 });
+  material.addEventListener('dispose', () => map.dispose());
   return signs.map((s, i) => {
     const g = new PlaneGeometry(0.86, 0.16);
     const uv = g.getAttribute('uv');

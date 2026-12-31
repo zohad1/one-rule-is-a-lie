@@ -904,6 +904,9 @@ export class Play {
     this.#monster.dispose();
     this.#ghost.dispose();
     this.cctv.dispose();
+    this.#prints.dispose();
+    this.#hand.geometry.dispose();
+    for (const m of this.#pocket.children) if (m instanceof Mesh) m.geometry.dispose();
     for (let i = 0; i < TORCHES; i++) this.o.stage.setTorch(i, 0, -5, 0, 0, 0, 0);
   }
 }

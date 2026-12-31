@@ -124,6 +124,7 @@ export class Actor {
   dispose() {
     this.body.mesh.removeFromParent();
     this.body.material.dispose();
+    this.body.mesh.skeleton.dispose();
     this.torch?.geometry.dispose();
     this.#hat?.geometry.dispose();
   }
